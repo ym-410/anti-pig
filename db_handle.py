@@ -45,7 +45,7 @@ def add_transaction():
     connection.commit()
     connection.close()
 
-    return redirect("/")
+    return redirect(f"/?date={date}")
 
 # 一件取得
 def get_transaction(transaction_id):

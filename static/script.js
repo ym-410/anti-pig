@@ -32,9 +32,28 @@ addTaxButtons.forEach((button) => {
 });
 
 // カテゴリー入れ替えボタン
+// カテゴリー名とグラフの色（0: 支出、1: 収入）
 const categories = {
-    0: ["食費", "日用品", "衣服", "交際費", "嗜好品", "ガソリン代", "ガジェット", "公共", "美容", "医療費", "交通費", "車"],
-    1: ["給与", "仕送り", "臨時収入", "その他"],
+    0: [
+        { name: "食費", color: "#6085ff" },
+        { name: "日用品", color: "#ff7d7d" },
+        { name: "衣服", color: "#d6a85f" },
+        { name: "交際費", color: "#75a88c" },
+        { name: "嗜好品", color: "#a27db8" },
+        { name: "ガソリン代", color: "#c98465" },
+        { name: "ガジェット", color: "#6fa6b8" },
+        { name: "公共", color: "#b5a55f" },
+        { name: "美容", color: "#b86f85" },
+        { name: "医療費", color: "#809d62" },
+        { name: "交通費", color: "#d97fb0" },
+        { name: "車", color: "#5fb0a0" },
+    ],
+    1: [
+        { name: "給与", color: "#6085ff" },
+        { name: "仕送り", color: "#ff7d7d" },
+        { name: "臨時収入", color: "#d6a85f" },
+        { name: "その他", color: "#75a88c" },
+    ],
 };
 
 function changeCategories() {
@@ -48,19 +67,19 @@ function changeCategories() {
     const selectedCategory = categoryList.dataset.selectedCategory || "";
 
     categoryList.innerHTML = categories[type]
-        .map((category) => {
-            const checked = category === selectedCategory ? "checked" : "";
+        .map(({ name }) => {
+            const checked = name === selectedCategory ? "checked" : "";
 
             return `
                 <label class="category-button">
                     <input
                         type="radio"
                         name="category"
-                        value="${category}"
+                        value="${name}"
                         ${checked}
                         required
                     >
-                    <span>${category}</span>
+                    <span>${name}</span>
                 </label>
             `;
         }).join("");
@@ -112,19 +131,6 @@ calendarTypeInputs.forEach((input) => {
 });
 
 // 円グラフ描画
-const graphColors = [
-
-    "#6085ff",
-    "#ff7d7d",
-    "#d6a85f",
-    "#75a88c",
-    "#a27db8",
-    "#c98465",
-    "#6fa6b8",
-    "#b5a55f",
-    "#b86f85",
-    "#809d62",
-];
 
 // カテゴリークリック時の処理
 async function showCategoryTrend(panel, category, color) {
@@ -140,6 +146,8 @@ async function showCategoryTrend(panel, category, color) {
     trendPanel.hidden = false;
     loading.hidden = false;
     error.hidden = true;
+    panel.querySelector(".bar-chart-scroll").hidden = true;
+    panel.querySelector(".category-records").hidden = true;
 
     // APIに渡すURLパラメータを作成
     const params = new URLSearchParams({
@@ -157,11 +165,14 @@ async function showCategoryTrend(panel, category, color) {
         }
 
         const data = await response.json();
-        console.log(data);
 
         // 棒グラフ描画
         drawBarChart(panel, data, color);
-        drawCategoryRecords(panel, data)
+        panel.querySelector(".bar-chart-scroll").hidden = false;
+        panel.querySelector(".category-records").hidden = false;
+
+        // 選択されている月の明細を表示
+        loadCategoryRecords(panel, category, month);
 
     } catch (fetchError) {
         console.error(fetchError);
@@ -195,13 +206,14 @@ function drawPieChart(panel) {
     let currentPercent = 0;
     const gradientParts = [];
 
-    records.forEach((record, index) => {
+    records.forEach((record) => {
         const category = record[0];
         const amount = record[1];
 
         const percent = amount / total * 100;
         const nextPercent = currentPercent + percent; // 円グラフの区切り
-        const color = graphColors[index % graphColors.length];
+        const categoryData = categories[panel.dataset.isIncome].find((item) => item.name === category);
+        const color = categoryData ? categoryData.color : "#888888"; // 一覧にない名前は灰色
 
         gradientParts.push(
             `${color} ${currentPercent}% ${nextPercent}%`
@@ -255,6 +267,7 @@ function drawBarChart(panel, data, color) {
     const title = panel.querySelector(".trend-title");
     const scrollArea = panel.querySelector(".bar-chart-scroll");
     const maxAmount = Math.max(...data.amounts, 0);
+    const selectedMonth = document.querySelector(".record").dataset.selectedMonth;
 
     title.textContent = `${data.category}の月別推移`;
     chart.replaceChildren(); // 前に表示したグラフの削除
@@ -262,8 +275,17 @@ function drawBarChart(panel, data, color) {
         const amount = data.amounts[index];
         const height = maxAmount === 0 ? 0 : amount / maxAmount * 100;
     
-        const column = document.createElement("div");
+        const column = document.createElement("button");
+        column.type = "button";
         column.className = "bar-column";
+        column.setAttribute("aria-label", `${month}の${data.category}の明細を表示`);
+        column.setAttribute("aria-pressed", String(month === selectedMonth));
+        column.addEventListener("click", () => {
+            chart.querySelectorAll(".bar-column").forEach((button) => {
+                button.setAttribute("aria-pressed", String(button === column));
+            });
+            loadCategoryRecords(panel, data.category, month);
+        });
 
         // 金額表示
         const amountElement = document.createElement("span");
@@ -298,24 +320,51 @@ function drawBarChart(panel, data, color) {
 
 }
 
-// カテゴリー別月別データ表示
-function drawCategoryRecords(panel, data) {
-    const page = document.querySelector(".record")
-    const month = page.dataset.selectedMonth;
-
+// 指定した月の明細を取得して表示
+async function loadCategoryRecords(panel, category, month) {
+    const loading = panel.querySelector(".category-records-loading");
+    const error = panel.querySelector(".category-records-error");
     const list = panel.querySelector(".category-records-list");
-    const title = panel.querySelector(".category-records-title");
-    const emptyMessage = panel.querySelector(".category-records-empty")
-    
-    if (!list || !title || !emptyMessage) {
-        return;
-    }
-    
-    list.replaceChildren();
-    
-    title.textContent = `${data.category}の明細（${month}）`
+    const emptyMessage = panel.querySelector(".category-records-empty");
 
-    if (data.records.length === 0) {
+    panel.querySelector(".category-records-title").textContent = `${category}の明細（${month}）`;
+    list.hidden = true;
+    emptyMessage.hidden = true;
+    error.hidden = true;
+    loading.hidden = false;
+
+    const params = new URLSearchParams({
+        month: month,
+        category: category,
+        is_income: panel.dataset.isIncome,
+    });
+
+    try {
+        const response = await fetch(`/api/category-records?${params}`);
+
+        if (!response.ok) {
+            throw new Error("明細の取得に失敗しました");
+        }
+
+        const data = await response.json();
+
+        drawCategoryRecords(panel, data.records);
+    } catch (fetchError) {
+        console.error(fetchError);
+        error.hidden = false;
+    } finally {
+        loading.hidden = true;
+    }
+}
+
+// カテゴリー別月別データ表示
+function drawCategoryRecords(panel, records) {
+    const list = panel.querySelector(".category-records-list");
+    const emptyMessage = panel.querySelector(".category-records-empty")
+
+    list.replaceChildren();
+
+    if (records.length === 0) {
         list.hidden = true;
         emptyMessage.hidden = false;
         return;
@@ -326,7 +375,7 @@ function drawCategoryRecords(panel, data) {
 
     let previousDate = "";
 
-    data.records.forEach((record) => {
+    records.forEach((record) => {
         const transactionDate = record[3];
 
         // 前の明細と日付が違う場合に日付行を追加
