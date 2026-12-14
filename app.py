@@ -30,7 +30,7 @@ def index():
     form_data = {
         "amount": "",
         "category": "",
-        "date": "",
+        "date": request.args.get("date", ""),
         "memo": "",
         "is_income": 0,
     }
