@@ -182,10 +182,6 @@ def category_trend():
         category, is_income, months[0], months[-1],
     )
 
-    category_records = db_handle.get_category_month_records(
-        month, category, is_income
-    )
-
     totals_by_month = dict(records)
     amounts = [
         totals_by_month.get(target_month, 0)
@@ -196,7 +192,21 @@ def category_trend():
         "category": category,
         "months": months,
         "amounts": amounts,
-        "records": category_records
+    })
+
+
+# カテゴリー別明細
+@app.route("/api/category-records", methods=["GET"])
+def category_records():
+    month = request.args.get("month", "")
+    category = request.args.get("category", "").strip()
+    is_income = request.args.get("is_income", type=int)
+
+    if not month or not category or is_income not in (0, 1):
+        return jsonify({"error": "入力内容が不正です"}), 400
+
+    return jsonify({
+        "records": db_handle.get_category_month_records(month, category, is_income),
     })
 
 if __name__ == "__main__":
