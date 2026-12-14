@@ -1,5 +1,9 @@
 # Anti Pig
 
+<p align="center">
+  <img src="logo.svg" alt="Anti Pig のロゴ">
+</p>
+
 Anti Pigは、日々の支出と収入を記録し、月別の明細やカテゴリー別の内訳を確認できるシンプルな家計簿Webアプリです。Flask、SQLite、HTML/CSS、JavaScriptで構成されています。
 
 ## 主な機能
