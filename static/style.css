@@ -409,6 +409,29 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     justify-content: flex-end;
     align-items: center;
     height: 100%;
+    min-width: 0;
+    padding: 4px 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.bar-column:hover,
+.bar-column[aria-pressed="true"] {
+    background: var(--line);
+}
+
+.bar-column[aria-pressed="true"] {
+    border-color: var(--white);
+}
+
+.bar-column:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
 }
 
 .bar {
