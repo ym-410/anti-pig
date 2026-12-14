@@ -32,9 +32,28 @@ addTaxButtons.forEach((button) => {
 });
 
 // カテゴリー入れ替えボタン
+// カテゴリー名とグラフの色（0: 支出、1: 収入）
 const categories = {
-    0: ["食費", "日用品", "衣服", "交際費", "嗜好品", "ガソリン代", "ガジェット", "公共", "美容", "医療費", "交通費", "車"],
-    1: ["給与", "仕送り", "臨時収入", "その他"],
+    0: [
+        { name: "食費", color: "#6085ff" },
+        { name: "日用品", color: "#ff7d7d" },
+        { name: "衣服", color: "#d6a85f" },
+        { name: "交際費", color: "#75a88c" },
+        { name: "嗜好品", color: "#a27db8" },
+        { name: "ガソリン代", color: "#c98465" },
+        { name: "ガジェット", color: "#6fa6b8" },
+        { name: "公共", color: "#b5a55f" },
+        { name: "美容", color: "#b86f85" },
+        { name: "医療費", color: "#809d62" },
+        { name: "交通費", color: "#d97fb0" },
+        { name: "車", color: "#5fb0a0" },
+    ],
+    1: [
+        { name: "給与", color: "#6085ff" },
+        { name: "仕送り", color: "#ff7d7d" },
+        { name: "臨時収入", color: "#d6a85f" },
+        { name: "その他", color: "#75a88c" },
+    ],
 };
 
 function changeCategories() {
@@ -48,19 +67,19 @@ function changeCategories() {
     const selectedCategory = categoryList.dataset.selectedCategory || "";
 
     categoryList.innerHTML = categories[type]
-        .map((category) => {
-            const checked = category === selectedCategory ? "checked" : "";
+        .map(({ name }) => {
+            const checked = name === selectedCategory ? "checked" : "";
 
             return `
                 <label class="category-button">
                     <input
                         type="radio"
                         name="category"
-                        value="${category}"
+                        value="${name}"
                         ${checked}
                         required
                     >
-                    <span>${category}</span>
+                    <span>${name}</span>
                 </label>
             `;
         }).join("");
@@ -112,19 +131,6 @@ calendarTypeInputs.forEach((input) => {
 });
 
 // 円グラフ描画
-const graphColors = [
-
-    "#6085ff",
-    "#ff7d7d",
-    "#d6a85f",
-    "#75a88c",
-    "#a27db8",
-    "#c98465",
-    "#6fa6b8",
-    "#b5a55f",
-    "#b86f85",
-    "#809d62",
-];
 
 // カテゴリークリック時の処理
 async function showCategoryTrend(panel, category, color) {
@@ -200,13 +206,14 @@ function drawPieChart(panel) {
     let currentPercent = 0;
     const gradientParts = [];
 
-    records.forEach((record, index) => {
+    records.forEach((record) => {
         const category = record[0];
         const amount = record[1];
 
         const percent = amount / total * 100;
         const nextPercent = currentPercent + percent; // 円グラフの区切り
-        const color = graphColors[index % graphColors.length];
+        const categoryData = categories[panel.dataset.isIncome].find((item) => item.name === category);
+        const color = categoryData ? categoryData.color : "#888888"; // 一覧にない名前は灰色
 
         gradientParts.push(
             `${color} ${currentPercent}% ${nextPercent}%`
