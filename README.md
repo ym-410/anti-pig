@@ -45,7 +45,17 @@ py -m pip install -r requirements.txt
 python3 app.py
 ```
 
-ブラウザで http://127.0.0.1:5000 を開きます。データベース`antipig.db`は、初回起動時に自動で作成されます。
+ブラウザで http://127.0.0.1:5000 を開きます。データベース`antipig.db`は、初回起動時にアプリと同じフォルダへ自動で作成されます。起動するフォルダが変わっても、同じファイルを使います。
+
+### データベースの保存先を変更する
+
+環境変数`ANTIPIG_DB_PATH`に絶対パスを指定すると、保存先を変更できます。
+
+```bash
+ANTIPIG_DB_PATH=/path/to/antipig.db python3 app.py
+```
+
+`backup.sh`も同じ環境変数を参照します。アプリとバックアップには、同じ値を指定してください。
 
 ## 使い方
 
@@ -61,6 +71,12 @@ python3 app.py
 
 ```bash
 ./backup.sh
+```
+
+保存先を変更している場合は、`ANTIPIG_DB_PATH`を指定して実行します。
+
+```bash
+ANTIPIG_DB_PATH=/path/to/antipig.db ./backup.sh
 ```
 
 `backups/`に日時付きのファイルが作成されます。PCの故障に備えて、別のドライブや外部ストレージにもコピーしてください。

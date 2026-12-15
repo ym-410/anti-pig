@@ -17,7 +17,10 @@
 
     <main class="record" data-selected-month="{{ month }}">
       
-      <form method="get">
+      <form method="get" class="month-navigation">
+
+        <button type="button" data-month-step="-1" aria-label="前の月"><</button>
+
         <input
           id="month"
           name="month"
@@ -25,8 +28,10 @@
           value="{{ month }}"
           required
         >
+        <button type="button" data-month-step="1" aria-label="次の月">></button>
+
         <button type="submit">表示</button>
-      </form>
+</form>
 
       <div class="score-head">
         <p class="score-head-expense">支出<br> {{ "{:,}".format(expense_total) }} 円</p>

@@ -17,13 +17,15 @@
     </nav>
     
     <div class="record">
-      <form method="get">
+      <form method="get" class="month-navigation">
+        <button type="button" data-month-step="-1" aria-label="前の月"><</button>
         <input
           id="month"
           name="month"
           type="month"
           value="{{ month }}"
         >
+        <button type="button" data-month-step="1" aria-label="次の月">></button>
         <button type="submit">表示</button>
       </form>
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DB_FILE="$APP_DIR/antipig.db"
+DB_FILE="${ANTIPIG_DB_PATH:-$APP_DIR/antipig.db}"
 BACKUP_DIR="$APP_DIR/backups"
 BACKUP_FILE="$BACKUP_DIR/$(date +%Y-%m-%d_%H%M%S).db"
 
