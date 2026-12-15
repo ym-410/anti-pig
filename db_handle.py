@@ -11,7 +11,7 @@ DATABASE = os.environ.get(
 
 
 # テーブル作成
-def create_table():
+def create_table(): 
     connection = sqlite3.connect(DATABASE)
 
     connection.execute(
