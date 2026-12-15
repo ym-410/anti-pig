@@ -3,10 +3,7 @@ from datetime import date
 from flask import Flask, jsonify, render_template, redirect, request # 本体作成 / html読み込み
 
 app = Flask(__name__)
-DATABASE = "antipig.db"
 
-
-db_handle.create_table()
 
 # 直近12カ月の日付を計算
 def get_recent_months(base_month, count=12):
@@ -210,4 +207,5 @@ def category_records():
     })
 
 if __name__ == "__main__":
+    db_handle.create_table()
     app.run(debug=True) # コード変更時に再度読み込み
