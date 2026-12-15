@@ -1,8 +1,14 @@
 import sqlite3
+import os
 from flask import redirect, request # 本体作成 / html読み込み
 
+file_path = os.path.abspath(__file__)
+dir_path = os.path.dirname(file_path)
+DATABASE = os.environ.get(
+    "ANTIPIG_DB_PATH",
+    os.path.join(dir_path, "antipig.db")
+)
 
-DATABASE = "antipig.db"
 
 # テーブル作成
 def create_table():
