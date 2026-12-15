@@ -220,23 +220,22 @@ function drawPieChart(panel) {
         );
 
         const item = document.createElement("li");
-
         item.className = "pie-legend-row";
-        item.innerHTML = `
-            <span
-                class="pie-legend-color"
-                style="background-color: ${color}"
-            ></span>
 
-            <span class="pie-legend-category">
-                ${category}
-            </span>
+        const colorElement = document.createElement("span");
+        colorElement.className = "pie-legend-color";
+        colorElement.style.backgroundColor = color;
 
-            <span class="pie-legend-amount">
-                ${amount.toLocaleString()}円
-                (${percent.toFixed(1)}%)
-            </span>
-        `;
+        const categoryElement = document.createElement("span");
+        categoryElement.className = "pie-legend-category";
+        categoryElement.textContent = category;
+
+        const amountElement = document.createElement("span");
+        amountElement.className = "pie-legend-amount";
+        amountElement.textContent = 
+            `${amount.toLocaleString()}円 (${percent.toFixed(1)}%)`;
+
+        item.append(colorElement, categoryElement, amountElement);
 
         // クリック
         item.addEventListener("click", () => {
