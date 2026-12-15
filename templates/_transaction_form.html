@@ -18,16 +18,20 @@
     </label>
     </div>
     
-    <div>
-    <label for="date">日付</label>
-    <input
-        class="input"
-        id="date"
-        name="date"
-        type="date"
-        value="{{ form_data.date }}"
-        required
-    >
+    <div class="date-field">
+        <label for="date">日付</label>
+        <div class="date-navigation">
+            <button type="button" data-date-step="-1" aria-label="前の日"><</button>
+            <input
+                class="input"
+                id="date"
+                name="date"
+                type="date"
+                value="{{ form_data.date }}"
+                required
+            >
+            <button type="button" data-date-step="1" aria-label="次の日">></button>
+        </div>
     </div>
 
     <div>

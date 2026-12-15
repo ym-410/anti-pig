@@ -183,6 +183,58 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
+.date-navigation,
+.month-navigation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.date-field {
+    display: flex;
+    align-items: center;
+}
+
+.date-field > label {
+    flex-shrink: 0;
+}
+
+.date-navigation {
+    flex: 1;
+    min-width: 0;
+    margin: 5px 0 5px 30px;
+}
+
+.date-navigation input,
+.month-navigation input {
+    flex: 1;
+    min-width: 0;
+}
+
+.month-navigation button {
+    flex-shrink: 0;
+    min-width: 36px;
+    height: 40px;
+}
+
+.date-navigation .input {
+    width: 0;
+    height: 30px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.date-navigation button {
+    flex-shrink: 0;
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
+    background-color: var(--line);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-sm);
+}
+
 /* カテゴリー*/
 .category-list {
     display: grid;
