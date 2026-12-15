@@ -16,6 +16,43 @@ if (dateInput && !dateInput.value) {
     dateInput.value = localDate.toISOString().split("T")[0];
 }
 
+document.querySelectorAll("[data-date-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+        if (!dateInput || !dateInput.value) {
+            return;
+        }
+
+        const step = Number(button.dataset.dateStep);
+
+        if (step < 0) {
+            dateInput.stepDown();
+        } else {
+            dateInput.stepUp();
+        }
+    });
+});
+
+document.querySelectorAll("[data-month-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+        const form = button.closest("form");
+        const monthInput = form.querySelector('input[type="month"]');
+
+        if (!monthInput || !monthInput.value) {
+            return;
+        }
+
+        const step = Number(button.dataset.monthStep);
+
+        if (step < 0) {
+            monthInput.stepDown();
+        } else {
+            monthInput.stepUp();
+        }
+
+        form.requestSubmit();
+    });
+});
+
 // 税込みボタン
 addTaxButtons.forEach((button) => {
     button.addEventListener("click", () => {
