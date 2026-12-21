@@ -170,26 +170,48 @@ def category_trend():
     month = request.args.get("month", current_month)
     category = request.args.get("category", "").strip()
     is_income = request.args.get("is_income", type=int)
-
-    if not category or is_income not in (0, 1):
+    show_total = request.args.get("scope") == "total"
+    
+    if  is_income not in (0, 1) or (not show_total and not category):
         return jsonify({"error": "入力内容が不正です"}), 400
 
     months = get_recent_months(month)
-    records = db_handle.category_month_total(
+
+    if show_total:
+        records = db_handle.get_year_total(
+            is_income, months[0], months[-1],
+        )
+    else: 
+        records = db_handle.category_month_total(
         category, is_income, months[0], months[-1],
     )
 
     totals_by_month = dict(records)
+
     amounts = [
         totals_by_month.get(target_month, 0)
         for target_month in months
     ]
 
-    return jsonify({
+    label = category
+    if show_total:
+        if is_income == 1:
+            label = "収入合計"
+        else:
+            label = "支出合計"
+
+    result = {
         "category": category,
+        "label": label,
         "months": months,
         "amounts": amounts,
-    })
+    }
+    if show_total:
+        result["category_totals"] = db_handle.get_category_totals(
+            months[0], is_income, months[-1],
+        )
+
+    return jsonify(result)
 
 
 # カテゴリー別明細
@@ -198,12 +220,17 @@ def category_records():
     month = request.args.get("month", "")
     category = request.args.get("category", "").strip()
     is_income = request.args.get("is_income", type=int)
+    show_total = request.args.get("scope") == "total"
 
-    if not month or not category or is_income not in (0, 1):
+    if not month or is_income not in (0, 1) or (not show_total and not category):
         return jsonify({"error": "入力内容が不正です"}), 400
 
+    if show_total:
+        records = db_handle.get_total_month_records(month, is_income)
+    else:
+        records = db_handle.get_category_month_records(month, category, is_income)
     return jsonify({
-        "records": db_handle.get_category_month_records(month, category, is_income),
+        "records": records
     })
 
 if __name__ == "__main__":

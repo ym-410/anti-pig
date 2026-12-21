@@ -240,19 +240,22 @@ def get_total():
 
 # グラフ
 ## カテゴリー別収支
-def get_category_totals(month, is_income):
+def get_category_totals(month, is_income, end_month=None):
+    if end_month is None:
+        end_month = month
+
     connection = sqlite3.connect(DATABASE)
 
     records = connection.execute(
         """
         SELECT category, SUM(amount) AS total
         FROM transactions
-        WHERE substr(date, 1, 7) = ?
+        WHERE substr(date, 1, 7) BETWEEN ? AND ?
             AND is_income = ?
         GROUP BY category
         ORDER BY total DESC
         """,
-        (month, is_income),
+        (month, end_month, is_income),
     ).fetchall()
 
     connection.close()
@@ -276,3 +279,38 @@ def get_category_month_records(month, category, is_income):
     connection.close()
 
     return category_month_record
+
+# 年間収支情報取得
+def get_year_total(is_income, start_month, end_month):
+    connection = sqlite3.connect(DATABASE)
+
+    records = connection.execute(
+        """
+        SELECT substr(date, 1, 7) AS month, SUM(amount) AS total
+        FROM transactions
+        WHERE is_income = ?
+            AND substr(date, 1, 7) BETWEEN ? AND ?
+            GROUP BY substr(date, 1, 7)
+            ORDER BY month
+            """, (is_income, start_month, end_month),
+    ).fetchall()
+
+    connection.close()
+    return records
+
+def get_total_month_records(month, is_income):
+    connection = sqlite3.connect(DATABASE)
+    total_month_record = connection.execute(
+        """
+        SELECT id, amount, category, date, memo, is_income
+        FROM transactions
+        WHERE substr(date, 1, 7) = ?
+            AND is_income = ?
+        ORDER BY date DESC, id DESC
+        """,
+        (month, is_income),
+    ).fetchall()
+
+    connection.close()
+
+    return total_month_record

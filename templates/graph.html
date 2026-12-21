@@ -34,8 +34,14 @@
 </form>
 
       <div class="score-head">
-        <p class="score-head-expense">支出<br> {{ "{:,}".format(expense_total) }} 円</p>
-        <p class="score-head-income">収入<br>{{ "{:,}".format(income_total) }} 円</p>
+        <button type="button" class="score-head-expense" data-total-trend="0">
+          支出<br> {{ "{:,}".format(expense_total) }} 円
+        </button>
+
+        <button type="button" class="score-head-income" data-total-trend="1">
+          収入<br>{{ "{:,}".format(income_total) }} 円
+        </button>
+
         <p >収支<br> {{ "{:,}".format(month_total) }} 円</p>
       </div>
 
@@ -62,20 +68,16 @@
       <!-- グラフ表示 -->
       <!-- 支出グラフ -->
       <section class="graph-panel" data-is-income="0">
-        <h1 class="graph-title">{{ month }}のカテゴリー別支出</h1>
-      
-        {% if expense_records %}
-          <div class="pie-chart-container">
-            <div class="pie-chart"></div>
-            <ul class="pie-legend"></ul>
-          </div>
+        <h1 class="graph-title pie-title">{{ month }}のカテゴリー別支出</h1>
+        <div class="pie-chart-container" hidden>
+          <div class="pie-chart"></div>
+          <ul class="pie-legend"></ul>
+        </div>
+        <p class="pie-empty" hidden></p>
 
-          <script class="pie-data" type="application/json">
-            {{ expense_records | tojson }}
-          </script>
-        {% else %}
-          <p>この月の支出記録はありません</p>
-        {% endif %}
+        <script class="pie-data" type="application/json">
+          {{ expense_records | tojson }}
+        </script>
 
         <!-- 棒グラフ -->
         <section class="trend-panel" hidden>
@@ -102,20 +104,16 @@
       
       <!-- 収入グラフ -->
       <section class="graph-panel" data-is-income="1" hidden>
-        <h1 class="graph-title">{{ month }}のカテゴリー別収入</h1>
+        <h1 class="graph-title pie-title">{{ month }}のカテゴリー別収入</h1>
+        <div class="pie-chart-container" hidden>
+          <div class="pie-chart"></div>
+          <ul class="pie-legend"></ul>
+        </div>
+        <p class="pie-empty" hidden></p>
 
-        {% if income_records %}
-          <div class="pie-chart-container">
-            <div class="pie-chart"></div>
-            <ul class="pie-legend" ></ul>
-          </div>
-
-          <script class="pie-data" type="application/json">
-            {{ income_records | tojson }}
-          </script>
-        {% else %}
-          <p>この月の収入記録はありません</p>
-        {% endif %}
+        <script class="pie-data" type="application/json">
+          {{ income_records | tojson }}
+        </script>
 
         <!-- 棒グラフ -->
         <section class="trend-panel" hidden>
