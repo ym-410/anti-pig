@@ -315,9 +315,20 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: var(--radius-md);
 }
 
-.score-head p {
+.score-head p,
+.score-head button {
     flex: 1;
     font-weight: bold;
+}
+
+.score-head button {
+    font: inherit;
+    font-weight: bold;
+    margin: 1em 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
 .score-head-expense {
@@ -379,7 +390,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* グラフ */
-.graph-panel[hidden] {
+.graph-panel[hidden],
+.pie-chart-container[hidden] {
     display: none;
 }
 

@@ -176,7 +176,8 @@ async function showCategoryTrend(panel, category, color) {
     const month = page.dataset.selectedMonth;
 
     const isIncome = panel.dataset.isIncome;
-    const trendPanel = panel.querySelector(".trend-panel")
+    const trendPanel = panel.querySelector(".trend-panel");
+    const showTotal = category === null;
     const loading = panel.querySelector(".trend-loading");
     const error = panel.querySelector(".trend-error");
 
@@ -193,6 +194,11 @@ async function showCategoryTrend(panel, category, color) {
         is_income: isIncome,
     });
 
+    if (showTotal) {
+        params.delete("category");
+        params.set("scope", "total");
+    }
+
     try {
         // FlaskのAPIへデータを要求
         const response = await fetch(`/api/category-trend?${params}`);
@@ -203,13 +209,17 @@ async function showCategoryTrend(panel, category, color) {
 
         const data = await response.json();
 
+        if (showTotal) {
+            drawPieChart(panel, data.category_totals, data.months);
+        }
+
         // 棒グラフ描画
         drawBarChart(panel, data, color);
         panel.querySelector(".bar-chart-scroll").hidden = false;
         panel.querySelector(".category-records").hidden = false;
 
         // 選択されている月の明細を表示
-        loadCategoryRecords(panel, category, month);
+        loadCategoryRecords(panel, category, month, data.label);
 
     } catch (fetchError) {
         console.error(fetchError);
@@ -221,20 +231,22 @@ async function showCategoryTrend(panel, category, color) {
 }
 
 // 1パネルの円グラフを作る
-function drawPieChart(panel) {
+function drawPieChart(panel, records, months = null) {
+    const chart = panel.querySelector(".pie-chart");
+    const legend = panel.querySelector(".pie-legend");
+    const container = panel.querySelector(".pie-chart-container");
+    const emptyMessage = panel.querySelector(".pie-empty");
+    const type = panel.dataset.isIncome === "1" ? "収入" : "支出";
+    const selectedMonth = document.querySelector(".record").dataset.selectedMonth;
+    const period = months ? `${months[0]}〜${months[months.length - 1]}` : selectedMonth;
+    const total = records.reduce((sum, record) => sum + record[1], 0);
 
-    const dataElement = panel.querySelector(".pie-data"); // Pythonから渡されるデータ
-    const chart = panel.querySelector(".pie-chart"); // 円グラフ本体
-    const legend = panel.querySelector(".pie-legend"); // 凡例
-
-    if (!dataElement || !chart || !legend) {
-        return;
-    }
-
-    const records = JSON.parse(dataElement.textContent);
-    const total = records.reduce((sum, record) => {
-        return sum + record[1];
-    }, 0);
+    panel.querySelector(".pie-title").textContent = `${period}のカテゴリー別${type}`;
+    container.hidden = total === 0;
+    emptyMessage.hidden = total !== 0;
+    emptyMessage.textContent = `この期間の${type}記録はありません`;
+    legend.replaceChildren();
+    chart.style.background = "";
 
     if (total === 0) {
         return;
@@ -290,10 +302,9 @@ function drawPieChart(panel) {
 
 // 円グラフを統合し描画
 function drawPieCharts() {
-    const panel = document.querySelectorAll(".graph-panel");
-
-    panel.forEach((panel) => {
-        drawPieChart(panel);
+    document.querySelectorAll(".graph-panel").forEach((panel) => {
+        const records = JSON.parse(panel.querySelector(".pie-data").textContent);
+        drawPieChart(panel, records);
     });
 }
 
@@ -305,7 +316,7 @@ function drawBarChart(panel, data, color) {
     const maxAmount = Math.max(...data.amounts, 0);
     const selectedMonth = document.querySelector(".record").dataset.selectedMonth;
 
-    title.textContent = `${data.category}の月別推移`;
+    title.textContent = `${data.label}の月別推移`;
     chart.replaceChildren(); // 前に表示したグラフの削除
     data.months.forEach((month, index) => {
         const amount = data.amounts[index];
@@ -314,13 +325,14 @@ function drawBarChart(panel, data, color) {
         const column = document.createElement("button");
         column.type = "button";
         column.className = "bar-column";
-        column.setAttribute("aria-label", `${month}の${data.category}の明細を表示`);
+        column.setAttribute("aria-label", `${month}の${data.lable}の明細を表示`);
         column.setAttribute("aria-pressed", String(month === selectedMonth));
         column.addEventListener("click", () => {
             chart.querySelectorAll(".bar-column").forEach((button) => {
                 button.setAttribute("aria-pressed", String(button === column));
             });
-            loadCategoryRecords(panel, data.category, month);
+            const category = data.category === "" ? null : data.category;
+            loadCategoryRecords(panel, category, month, data.label);
         });
 
         // 金額表示
@@ -357,13 +369,13 @@ function drawBarChart(panel, data, color) {
 }
 
 // 指定した月の明細を取得して表示
-async function loadCategoryRecords(panel, category, month) {
+async function loadCategoryRecords(panel, category, month, label) {
     const loading = panel.querySelector(".category-records-loading");
     const error = panel.querySelector(".category-records-error");
     const list = panel.querySelector(".category-records-list");
     const emptyMessage = panel.querySelector(".category-records-empty");
 
-    panel.querySelector(".category-records-title").textContent = `${category}の明細（${month}）`;
+    panel.querySelector(".category-records-title").textContent = `${label}の明細（${month}）`;
     list.hidden = true;
     emptyMessage.hidden = true;
     error.hidden = true;
@@ -374,6 +386,11 @@ async function loadCategoryRecords(panel, category, month) {
         category: category,
         is_income: panel.dataset.isIncome,
     });
+
+    if (category === null) {
+        params.delete("category");
+        params.set("scope", "total");
+    }
 
     try {
         const response = await fetch(`/api/category-records?${params}`);
@@ -509,3 +526,17 @@ if (graphTypeInputs.length > 0) {
     drawPieCharts();
     changeGraph();
 }
+
+document.querySelectorAll("[data-total-trend]").forEach(button => {
+    button.addEventListener("click", () => {
+        const isIncome = button.dataset.totalTrend;
+        const tab = document.querySelector(`input[name="graph_type"][value="${isIncome}"]`);
+
+        const panel = document.querySelector(`.graph-panel[data-is-income="${isIncome}"]`);
+        tab.checked = true;
+        changeGraph();
+
+        const color = isIncome === "1" ? "var(--income)" : "var(--expense)";
+        showCategoryTrend(panel, null, color);
+    });
+});
